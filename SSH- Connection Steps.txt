@@ -1,0 +1,207 @@
+
+
+MasterNode:
+
+useradd jenkinsadmin
+passwd jenkinsadmin
+
+
+sudo visudo  -->jenkinsadmin  ALL=(ALL)       NOPASSWD: ALL
+  cd /etc/ssh --> nano sshd_config  ---> service sshd restart
+     su jenkinsadmin
+  ssh-keygen(keywill generate)
+
+  
+$ ssh-copy-id jenkinsadmin@10.128.0.14 (workernode ip)
+
+
+worker node:
+useradd jenkinsadmin
+passwd jenkinsadmin
+(sudo passwd newuser)
+ if we forgot
+🔹 3. Grant Permission to Run a Specific Command (via sudo)
+
+You can allow the user to run just one command with sudo without full access.
+sudo visudo
+
+sudo visudo  -->jenkinsadmin  ALL=(ALL)       NOPASSWD: ALL
+  cd /etc/ssh --> nano sshd_config  ---> service sshd restart
+  ssh-keygen(keywill generate)
+  su jenkinsadmin
+  
+  if faced issue in folder permissions:(run both master and worker)
+  
+  Issue	Fix
+Home directory doesn't exist	sudo mkdir -p /home/jenkinsadmin
+Wrong directory permissions	sudo chown -R jenkinsadmin:jenkinsadmin /home/jenkinsadmin
+.ssh not present	mkdir ~/.ssh && chmod 700 ~/.ssh
+Login shell not set properly	sudo chsh -s /bin/bash jenkinsadmin
+SSH key fails to generate	Run ssh-keygen after above fixes
+
+other commands
+Give Sudo (Admin) Access
+
+If you want the user to be able to run sudo commands (like install software, restart services, etc):
+sudo usermod -aG sudo <username>
+sudo whoami
+
+🔹 2. Give Access to a Specific Directory
+
+If the user needs access to a certain folder (e.g., /opt/jenkins):
+sudo chown -R newuser:newuser /opt/jenkins
+
+Option 2: Add to a Group That Owns the Directory
+
+Find the group that owns the folder:
+ls -ld /opt/jenkins
+
+
+-----------------
+✅ Step-by-Step Fix: Enable SSH Key Generation for New User
+🔹 1. ✅ Confirm You're Logged in as the New User
+
+Run:
+
+whoami
+
+
+Make sure it says:
+
+jenkinsadmin
+
+🔹 2. 🔍 Check If Home Directory Exists and Is Owned Correctly
+
+Run:
+
+echo $HOME
+ls -ld $HOME
+
+
+You should see:
+
+$HOME = /home/jenkinsadmin
+
+Directory exists
+
+Owned by jenkinsadmin
+
+If it doesn't exist, fix it:
+
+sudo mkdir -p /home/jenkinsadmin
+sudo chown jenkinsadmin:jenkinsadmin /home/jenkinsadmin
+sudo chmod 755 /home/jenkinsadmin
+
+🔹 3. ✅ Create .ssh Directory
+
+Run:
+
+mkdir -p ~/.ssh
+chmod 700 ~/.ssh
+
+🔹 4. 🔐 Generate SSH Key
+
+Now generate the SSH key:
+
+ssh-keygen
+
+
+Just press Enter when prompted for file location, or type:
+
+/home/jenkinsadmin/.ssh/id_rsa
+
+
+It should succeed and create:
+
+~/.ssh/id_rsa (private key)
+
+~/.ssh/id_rsa.pub (public key)
+
+🔹 5. 🧪 If It Still Fails: Check Login Shell
+
+Some users are created with a non-login shell, like /usr/sbin/nologin, which prevents normal operations.
+
+Check with:
+
+getent passwd jenkinsadmin
+
+
+Look at the end — it should be something like:
+
+/bin/bash
+
+
+If it's not, fix it:
+
+sudo chsh -s /bin/bash jenkinsadmin
+
+✅ Summary
+Issue	Fix
+Home directory doesn't exist	sudo mkdir -p /home/jenkinsadmin
+Wrong directory permissions	sudo chown -R jenkinsadmin:jenkinsadmin /home/jenkinsadmin
+.ssh not present	mkdir ~/.ssh && chmod 700 ~/.ssh
+Login shell not set properly	sudo chsh -s /bin/bash jenkinsadmin
+SSH key fails to generate	Run ssh-keygen after above fixes
+
+Let me know what error you see right now when trying ssh-keygen — I can give a more precise solution if needed.
+
+You said:
+how to ssh-copy-id to other instance
+ChatGPT said:
+
+To copy your SSH public key to another instance so that you can log in without a password, use the ssh-copy-id command.
+
+✅ Step-by-Step: ssh-copy-id to Another Instance (GCP or Any Linux Server)
+🔹 1. Prerequisites
+
+You have an SSH key pair (id_rsa and id_rsa.pub) — generated via ssh-keygen.
+
+You can currently SSH into the target instance using a password.
+
+ssh-copy-id is installed (it usually is by default).
+
+🔹 2. Run ssh-copy-id
+
+From the user who owns the SSH key (e.g., jenkinsadmin), run:
+
+ssh-copy-id <remote-user>@<remote-host-or-IP>
+
+🧱 Example:
+ssh-copy-id ubuntu@34.123.45.67
+
+
+This will:
+
+Ask for the remote user’s password (one last time).
+
+Copy your local public key (~/.ssh/id_rsa.pub) to the remote server’s ~/.ssh/authorized_keys.
+
+🔐 After Successful Copy
+
+You can now log in without a password:
+
+ssh ubuntu@34.123.45.67
+
+🔁 If ssh-copy-id Is Not Installed
+
+Use this manual alternative:
+
+cat ~/.ssh/id_rsa.pub | ssh <user>@<host> "mkdir -p ~/.ssh && chmod 700 ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys"
+
+
+Example:
+
+cat ~/.ssh/id_rsa.pub | ssh ubuntu@34.123.45.67 "mkdir -p ~/.ssh && chmod 700 ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys"
+
+✅ Final Tips
+
+Ensure the remote user’s home directory and .ssh/authorized_keys file are owned by that user and have correct permissions.
+
+On remote machine:
+
+chmod 700 ~/.ssh
+chmod 600 ~/.ssh/authorized_keys
+chown -R $USER:$USER ~/.ssh
+
+
+Make sure the SSH daemon (sshd) is configured to allow key-based login (PasswordAuthentication yes or no, depending on your setup).

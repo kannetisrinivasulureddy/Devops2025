@@ -1,0 +1,28 @@
+Installing Oracle JDK 21 via Debian Package
+If you prefer to use the official Oracle JDK, you can download the Debian package from the Oracle website and install it manually.
+
+https://www.tecmint.com/install-java-on-debian-12/
+
+wget https://download.oracle.com/java/21/latest/jdk-21_linux-x64_bin.deb
+sudo dpkg -i jdk-21_linux-x64_bin.deb
+java -version
+
+
+https://www.jenkins.io/doc/book/installing/linux/#debianubuntu
+
+sudo wget -O /etc/yum.repos.d/jenkins.repo \
+    https://pkg.jenkins.io/redhat-stable/jenkins.repo
+sudo rpm --import https://pkg.jenkins.io/redhat-stable/jenkins.io-2023.key
+sudo dnf upgrade
+# Add required dependencies for the jenkins package
+sudo dnf install fontconfig java-21-openjdk
+sudo dnf install jenkins
+sudo systemctl daemon-reload
+
+
+sudo systemctl enable jenkins
+sudo systemctl start jenkins
+sudo systemctl status jenkins
+
+cat path
+ firewall opn in gcp instance
